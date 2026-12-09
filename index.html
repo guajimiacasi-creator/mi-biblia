@@ -105,7 +105,7 @@ function renderPlan(){
    d=cb.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);
    localStorage.setItem("miBibliaPlan7",JSON.stringify(d));renderPlan();
   });
-  const t=document.createElement("span");t.textContent=day+" — "+ref;row.append(cb,t);list.append(row);
+  const t=document.createElement("button");t.type="button";t.className="secondary";t.style.width="auto";t.style.padding="6px 10px";t.textContent=day+" — "+ref;t.addEventListener("click",()=>openPassage(ref));row.append(cb,t);list.append(row);
  });
  $("#planProgress").textContent=done.length+" de 7 días completados";
 }
