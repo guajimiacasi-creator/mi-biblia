@@ -32,10 +32,11 @@ label{display:block;font-weight:650;margin:12px 0 6px}select,input,button{font:i
 <div class="actions"><button id="read" type="button">Leer capítulo</button><button class="secondary" id="save" type="button">☆ Guardar favorito</button></div>
 <div class="actions"><button class="secondary" id="prev" type="button">← Capítulo anterior</button><button class="secondary" id="next" type="button">Capítulo siguiente →</button></div>
 <div class="actions"><button class="secondary" id="favorites" type="button">Mis favoritos</button><button class="secondary" id="home" type="button">Inicio</button></div>
+<label for="verseSearch">Buscar en toda la Biblia</label><input id="verseSearch" type="search" placeholder="Busca una palabra o frase…"><div id="searchResults" class="muted" aria-live="polite"></div>
 <section class="reading" id="planBox"><h2>Plan de lectura · 7 días</h2><p class="muted">Una ruta sencilla para comenzar a leer cada día.</p><div id="planList"></div><p id="planProgress" class="status"></p></section>
-<section class="reading" aria-live="polite"><h2 id="heading">Bienvenido a Mi Biblia</h2><p id="message" class="muted">Escoge uno de los 66 libros y selecciona un capítulo para comenzar.</p></section>
+<section class="reading" aria-live="polite"><h2 id="heading">Bienvenido a Mi Biblia</h2><div id="message" class="muted">Escoge uno de los 66 libros y selecciona un capítulo para comenzar.</div></section>
 <p class="status" id="status" aria-live="polite">Tu último capítulo y tus favoritos se guardan en este dispositivo.</p>
-<p class="notice">Versión prevista: Reina-Valera 1909. Esta edición inicial incluye navegación por los 66 libros y capítulos. El texto íntegro de los versículos todavía debe incorporarse y verificarse antes de ofrecer la lectura completa.</p>
+<p class="notice">Texto bíblico: Reina-Valera 1909. El contenido se descarga una vez y queda disponible sin conexión en este dispositivo.</p>
 </section></main>
 <script>
 const books=[["Génesis",50],["Éxodo",40],["Levítico",27],["Números",36],["Deuteronomio",34],["Josué",24],["Jueces",21],["Rut",4],["1 Samuel",31],["2 Samuel",24],["1 Reyes",22],["2 Reyes",25],["1 Crónicas",29],["2 Crónicas",36],["Esdras",10],["Nehemías",13],["Ester",10],["Job",42],["Salmos",150],["Proverbios",31],["Eclesiastés",12],["Cantares",8],["Isaías",66],["Jeremías",52],["Lamentaciones",5],["Ezequiel",48],["Daniel",12],["Oseas",14],["Joel",3],["Amós",9],["Abdías",1],["Jonás",4],["Miqueas",7],["Nahúm",3],["Habacuc",3],["Sofonías",3],["Hageo",2],["Zacarías",14],["Malaquías",4],["Mateo",28],["Marcos",16],["Lucas",24],["Juan",21],["Hechos",28],["Romanos",16],["1 Corintios",16],["2 Corintios",13],["Gálatas",6],["Efesios",6],["Filipenses",4],["Colosenses",4],["1 Tesalonicenses",5],["2 Tesalonicenses",3],["1 Timoteo",6],["2 Timoteo",4],["Tito",3],["Filemón",1],["Hebreos",13],["Santiago",5],["1 Pedro",5],["2 Pedro",3],["1 Juan",5],["2 Juan",1],["3 Juan",1],["Judas",1],["Apocalipsis",22]];
@@ -46,8 +47,44 @@ function passage(){return books[Number(book.value)][0]+" "+chapter.value}
 function show(title,msg){$("#heading").textContent=title;$("#message").textContent=msg}
 function openPassage(ref){const match=ref.match(/^(.*) (\d+)$/);if(!match)return;const index=books.findIndex(b=>b[0]===match[1]);if(index<0)return;$("#filter").value="";populateBooks();book.value=String(index);chapters();chapter.value=match[2];const p=passage();show(p,"El texto de los versículos se incorporará cuando la transcripción Reina-Valera 1909 esté integrada y verificada.");localStorage.setItem("miBibliaUltimaLectura",p);$("#status").textContent="Última lectura: "+p}
 function getFav(){try{return JSON.parse(localStorage.getItem("miBibliaFavoritos")||"[]")}catch{return []}}
+let bibleRows=[],bibleReady=false;
+const dataFiles=Array.from({length:6},(_,i)=>"./data/bible-"+String(i+1).padStart(2,"0")+".json");
+function refParts(row){const x=row.index_reference;return {book:Number(x.slice(0,2))-1,chapter:Number(x.slice(2,5)),verse:Number(x.slice(5,8))}}
+function verseText(row){const d=new DOMParser().parseFromString(row.content,"text/html");d.querySelectorAll("sup").forEach(n=>n.remove());return d.body.textContent.replace(/\\s+/g," ").trim()}
+async function loadBible(){
+ try{
+  const chunks=await Promise.all(dataFiles.map(async url=>{const response=await fetch(url);if(!response.ok)throw new Error("No se pudo cargar "+url);return response.json()}));
+  bibleRows=chunks.flat();bibleRows.sort((a,b)=>a.index_reference.localeCompare(b.index_reference));
+  const found=new Set(bibleRows.map(v=>v.index_reference.slice(0,2)));
+  if(found.size!==66||bibleRows.length!==31084)throw new Error("La verificación del contenido bíblico no coincide.");
+  bibleReady=true;$("#status").textContent="Biblia completa cargada: 66 libros y 31,084 versículos. Disponible sin conexión después de la primera carga.";
+  const last=localStorage.getItem("miBibliaUltimaLectura");if(last)openPassage(last);
+ }catch(error){$("#status").textContent="No se pudo cargar el texto completo. Conéctate a internet e inténtalo de nuevo."}
+}
+function openPassage(ref){
+ const match=ref.match(/^(.*) (\\d+)$/);if(!match)return;
+ const index=books.findIndex(b=>b[0]===match[1]);if(index<0)return;
+ $("#filter").value="";populateBooks();book.value=String(index);chapters();chapter.value=match[2];
+ const p=passage();$("#heading").textContent=p;const area=$("#message");area.replaceChildren();
+ if(!bibleReady){area.textContent="Cargando el texto bíblico…";return}
+ const verses=bibleRows.filter(row=>{const x=refParts(row);return x.book===index&&x.chapter===Number(match[2])});
+ if(!verses.length){area.textContent="No se encontraron versículos para este capítulo.";return}
+ verses.forEach(row=>{const p=document.createElement("p");p.style.margin="0 0 12px";p.style.lineHeight="1.75";const n=document.createElement("strong");n.textContent=refParts(row).verse+". ";p.append(n,document.createTextNode(verseText(row)));area.append(p)});
+ localStorage.setItem("miBibliaUltimaLectura",p);$("#status").textContent="Leyendo "+p+" · "+verses.length+" versículos";
+}
+function searchVerses(query){
+ const area=$("#searchResults");area.replaceChildren();if(!query.trim()){return}
+ if(!bibleReady){area.textContent="Cargando la Biblia para buscar…";return}
+ const q=query.trim().toLocaleLowerCase("es");const found=[];
+ for(const row of bibleRows){if(verseText(row).toLocaleLowerCase("es").includes(q)){found.push(row);if(found.length===60)break}}
+ if(!found.length){area.textContent="No se encontraron coincidencias.";return}
+ const note=document.createElement("p");note.textContent=found.length===60?"Primeros 60 resultados:":"Resultados encontrados:";area.append(note);
+ found.forEach(row=>{const x=refParts(row),b=document.createElement("button");b.type="button";b.className="secondary";b.style.margin="4px 0";b.style.textAlign="left";b.textContent=books[x.book][0]+" "+x.chapter+":"+x.verse+" — "+verseText(row);b.addEventListener("click",()=>{openPassage(books[x.book][0]+" "+x.chapter);$("#verseSearch").value="";area.replaceChildren()});area.append(b)});
+}
+
 book.addEventListener("change",chapters);$("#filter").addEventListener("input",e=>populateBooks(e.target.value));
 $("#read").addEventListener("click",()=>{if(!book.value)return;openPassage(passage())});
+$("#verseSearch").addEventListener("input",e=>searchVerses(e.target.value));
 $("#prev").addEventListener("click",()=>{if(!book.value)return;let i=Number(book.value),c=Number(chapter.value)-1;if(c<1){if(i===0)return;i--;c=books[i][1]}book.value=String(i);chapters();chapter.value=String(c);openPassage(passage())});
 $("#next").addEventListener("click",()=>{if(!book.value)return;let i=Number(book.value),c=Number(chapter.value)+1;if(c>books[i][1]){if(i===books.length-1)return;i++;c=1}book.value=String(i);chapters();chapter.value=String(c);openPassage(passage())});
 $("#save").addEventListener("click",()=>{if(!book.value)return;const p=passage(),f=getFav();if(!f.includes(p))f.push(p);localStorage.setItem("miBibliaFavoritos",JSON.stringify(f));$("#status").textContent="★ "+p+" guardado en tus favoritos."});
@@ -72,7 +109,7 @@ function renderPlan(){
  });
  $("#planProgress").textContent=done.length+" de 7 días completados";
 }
-populateBooks();renderPlan();const last=localStorage.getItem("miBibliaUltimaLectura");if(last)$("#status").textContent="Última lectura: "+last;
+populateBooks();renderPlan();const last=localStorage.getItem("miBibliaUltimaLectura");if(last)$("#status").textContent="Última lectura: "+last;loadBible();
 let installPrompt;const installButton=$("#install");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});installButton.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 </body></html>
