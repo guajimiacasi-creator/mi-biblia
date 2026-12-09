@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173b2b">
-<meta name="description" content="Mi Biblia: lectura y navegación de la Biblia Reina-Valera 1909.">
+<meta name="description" content="Mi Biblia: lectura y navegación de la Biblia Reina-Valera 1909.">\n<link rel="manifest" href="manifest.webmanifest">
 <title>Mi Biblia</title>
 <style>
 :root{color-scheme:light;--green:#173b2b;--gold:#c89b45;--paper:#fbf8f0;--ink:#252820;--card:#fff;--line:#e7e0d2;--soft:#eee9dd}
@@ -24,7 +24,7 @@ label{display:block;font-weight:650;margin:12px 0 6px}select,input,button{font:i
 <body>
 <header><h1>Mi Biblia</h1><p>La Palabra de Dios · Reina-Valera 1909</p></header>
 <main><section class="panel">
-<div class="top"><h2>Busca y lee</h2><button class="small secondary" id="theme" type="button" aria-label="Cambiar tema">🌙 Modo noche</button></div>
+<div class="top"><h2>Busca y lee</h2><button class="small secondary" id="theme" type="button" aria-label="Cambiar tema">🌙 Modo noche</button></div>\n<div class="actions"><button class="secondary" id="install" type="button" hidden>⬇ Instalar Mi Biblia</button></div>
 <label for="filter">Buscar libro</label><input id="filter" type="search" placeholder="Escribe: Juan, Salmos, Génesis…">
 <div class="row"><div><label for="book">Libro</label><select id="book"></select></div><div><label for="chapter">Capítulo</label><select id="chapter"></select></div></div>
 <div class="actions"><button id="read" type="button">Leer capítulo</button><button class="secondary" id="save" type="button">☆ Guardar favorito</button></div>
@@ -48,6 +48,6 @@ $("#favorites").addEventListener("click",()=>{const f=getFav();show("Mis favorit
 $("#home").addEventListener("click",()=>{$("#filter").value="";populateBooks();book.selectedIndex=0;chapters();chapter.value="1";show("Bienvenido a Mi Biblia","Escoge uno de los 66 libros y selecciona un capítulo para comenzar.");$("#status").textContent="Tu último capítulo y tus favoritos se guardan en este dispositivo."});
 $("#theme").addEventListener("click",()=>{const dark=document.documentElement.classList.toggle("dark");localStorage.setItem("miBibliaTema",dark?"dark":"light");$("#theme").textContent=dark?"☀️ Modo día":"🌙 Modo noche"});
 if(localStorage.getItem("miBibliaTema")==="dark"){document.documentElement.classList.add("dark");$("#theme").textContent="☀️ Modo día"}
-populateBooks();const last=localStorage.getItem("miBibliaUltimaLectura");if(last)$("#status").textContent="Última lectura: "+last;
+populateBooks();const last=localStorage.getItem("miBibliaUltimaLectura");if(last)$("#status").textContent="Última lectura: "+last;\nlet installPrompt;const installButton=$("#install");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});installButton.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 </body></html>
