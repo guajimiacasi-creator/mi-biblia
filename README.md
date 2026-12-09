@@ -25,7 +25,7 @@ Abre `index.html` en un navegador para una prueba local. Para instalar como PWA,
 - El texto bíblico se almacena en caché para lectura sin conexión después de completar la primera descarga.
 - Falta probar el comportamiento real en distintos teléfonos Android y navegadores.
 - No se ha generado ni probado un APK Android firmado.
-- No está lista para publicar en Google Play: faltan el texto completo verificado, pruebas funcionales y de accesibilidad, iconos Android requeridos en tamaños raster, empaquetado Android, firma, ficha de tienda, datos de contacto y revisión final de políticas de Google Play.
+- No está lista para publicar en Google Play: faltan pruebas funcionales y de accesibilidad en Android, iconos Android requeridos en tamaños raster, empaquetado Android, firma, ficha de tienda, datos de contacto y revisión final de políticas de Google Play.
 - La política de privacidad es inicial y deberá revisarse con los datos reales de soporte y cualquier servicio añadido antes de publicar.
 
 ## Próximas etapas
