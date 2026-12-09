@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b2b">
+<title>Mi Biblia</title>
+<style>
+:root{color-scheme:light;--green:#173b2b;--gold:#c89b45;--paper:#fbf8f0;--ink:#252820}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui, sans-serif}
+header{background:var(--green);color:white;padding:22px 18px;text-align:center}header h1{margin:0;font-family:Georgia,serif;font-size:30px}header p{margin:5px 0 0;color:#e8dfc8}
+main{max-width:760px;margin:24px auto;padding:0 16px}.panel{background:white;border:1px solid #e7e0d2;border-radius:16px;padding:18px;box-shadow:0 5px 20px #33220a0c}
+label{display:block;font-weight:650;margin:12px 0 6px}select,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #cfc8ba;background:white;width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:10px;margin-top:16px}.actions button{background:var(--green);color:white;border:0}.actions button.secondary{background:#eee9dd;color:var(--ink)}
+.reading{margin-top:18px;min-height:170px;padding:20px;border-radius:14px;background:#fffdf8;border:1px solid #eee5d5}
+.reading h2{font:24px Georgia,serif;margin:0 0 12px}.muted{color:#69695f;line-height:1.6}.notice{font-size:13px;color:#777;margin-top:16px}
+@media(max-width:480px){.row{grid-template-columns:1fr}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><h1>Mi Biblia</h1><p>Lectura de la Santa Biblia · Reina-Valera 1909</p></header>
+<main><section class="panel">
+<h2>Buscar un pasaje</h2>
+<div class="row"><div><label for="book">Libro</label><select id="book"></select></div><div><label for="chapter">Capítulo</label><select id="chapter"></select></div></div>
+<div class="actions"><button id="read">Leer capítulo</button><button class="secondary" id="home">Inicio</button></div>
+<section class="reading" aria-live="polite"><h2 id="heading">Bienvenido a Mi Biblia</h2><p id="message" class="muted">Selecciona un libro y un capítulo para comenzar. Estamos preparando e incorporando el texto bíblico completo de la versión Reina-Valera 1909.</p></section>
+<p class="notice">Versión prevista: Reina-Valera 1909 · 66 libros. Esta primera versión es una base de navegación; el texto de los capítulos se incorporará y verificará antes de presentarla como Biblia completa.</p>
+</section></main>
+<script>
+const books=[["Génesis",50],["Éxodo",40],["Levítico",27],["Números",36],["Deuteronomio",34],["Josué",24],["Jueces",21],["Rut",4],["1 Samuel",31],["2 Samuel",24],["1 Reyes",22],["2 Reyes",25],["1 Crónicas",29],["2 Crónicas",36],["Esdras",10],["Nehemías",13],["Ester",10],["Job",42],["Salmos",150],["Proverbios",31],["Eclesiastés",12],["Cantares",8],["Isaías",66],["Jeremías",52],["Lamentaciones",5],["Ezequiel",48],["Daniel",12],["Oseas",14],["Joel",3],["Amós",9],["Abdías",1],["Jonás",4],["Miqueas",7],["Nahúm",3],["Habacuc",3],["Sofonías",3],["Hageo",2],["Zacarías",14],["Malaquías",4],["Mateo",28],["Marcos",16],["Lucas",24],["Juan",21],["Hechos",28],["Romanos",16],["1 Corintios",16],["2 Corintios",13],["Gálatas",6],["Efesios",6],["Filipenses",4],["Colosenses",4],["1 Tesalonicenses",5],["2 Tesalonicenses",3],["1 Timoteo",6],["2 Timoteo",4],["Tito",3],["Filemón",1],["Hebreos",13],["Santiago",5],["1 Pedro",5],["2 Pedro",3],["1 Juan",5],["2 Juan",1],["3 Juan",1],["Judas",1],["Apocalipsis",22]];
+const book=document.querySelector("#book"),chapter=document.querySelector("#chapter");
+books.forEach(([name])=>{const o=document.createElement("option");o.textContent=name;book.append(o)});
+function chapters(){chapter.replaceChildren();for(let n=1;n<=books[book.selectedIndex][1];n++){const o=document.createElement("option");o.value=n;o.textContent=n;chapter.append(o)}}
+book.addEventListener("change",chapters);chapters();
+document.querySelector("#read").addEventListener("click",()=>{document.querySelector("#heading").textContent=book.value+" "+chapter.value;document.querySelector("#message").textContent="La navegación de libros y capítulos ya está preparada. El texto de este capítulo se añadirá después de verificar la transcripción Reina-Valera 1909."});
+document.querySelector("#home").addEventListener("click",()=>{book.selectedIndex=0;chapters();document.querySelector("#heading").textContent="Bienvenido a Mi Biblia";document.querySelector("#message").textContent="Selecciona un libro y un capítulo para comenzar."});
+</script>
+</body></html>
