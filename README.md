@@ -17,8 +17,12 @@ Aplicación independiente de CREA-IA para lectura de la Biblia Reina-Valera 1909
 - Botón de instalación cuando el navegador Android ofrece la opción.
 - Página inicial de política de privacidad: `privacy.html`.
 
-## Probar
-Abre `index.html` en un navegador para una prueba local. Para instalar como PWA, publica el sitio mediante HTTPS y ábrelo con Chrome Android.
+## Publicación de prueba
+El repositorio incluye un flujo de GitHub Actions que valida los 66 libros y 31,084 versículos y publica el sitio en GitHub Pages cada vez que se actualiza `main`.
+
+Primera activación: en GitHub abre **Settings → Pages** del repositorio y selecciona **GitHub Actions** como fuente de publicación. Luego abre la pestaña **Actions** y espera a que termine el flujo “Publicar Mi Biblia en GitHub Pages”. La dirección HTTPS aparecerá en el entorno `github-pages` del flujo.
+
+Para instalar como PWA, abre esa dirección HTTPS con Chrome Android y usa la opción de instalar. La primera descarga incluye los seis paquetes bíblicos; después el service worker los conserva para lectura sin conexión.
 
 ## Estado y límites
 - El texto completo está integrado en seis paquetes JSON y se valida al cargar: 66 libros y 31,084 versículos.
