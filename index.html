@@ -50,7 +50,7 @@ function getFav(){try{return JSON.parse(localStorage.getItem("miBibliaFavoritos"
 let bibleRows=[],bibleReady=false;
 const dataFiles=Array.from({length:6},(_,i)=>"./data/bible-"+String(i+1).padStart(2,"0")+".json");
 function refParts(row){const x=row.index_reference;return {book:Number(x.slice(0,2))-1,chapter:Number(x.slice(2,5)),verse:Number(x.slice(5,8))}}
-function verseText(row){const d=new DOMParser().parseFromString(row.content,"text/html");d.querySelectorAll("sup").forEach(n=>n.remove());return d.body.textContent.replace(/\\s+/g," ").trim()}
+function verseText(row){const d=new DOMParser().parseFromString(row.content,"text/html");d.querySelectorAll("sup").forEach(n=>n.remove());return d.body.textContent.replace(/\s+/g," ").trim()}
 async function loadBible(){
  try{
   const chunks=await Promise.all(dataFiles.map(async url=>{const response=await fetch(url);if(!response.ok)throw new Error("No se pudo cargar "+url);return response.json()}));
@@ -62,7 +62,7 @@ async function loadBible(){
  }catch(error){$("#status").textContent="No se pudo cargar el texto completo. Conéctate a internet e inténtalo de nuevo."}
 }
 function openPassage(ref){
- const match=ref.match(/^(.*) (\\d+)$/);if(!match)return;
+ const match=ref.match(/^(.*) (\d+)$/);if(!match)return;
  const index=books.findIndex(b=>b[0]===match[1]);if(index<0)return;
  $("#filter").value="";populateBooks();book.value=String(index);chapters();chapter.value=match[2];
  const p=passage();$("#heading").textContent=p;const area=$("#message");area.replaceChildren();
