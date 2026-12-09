@@ -1,0 +1,6 @@
+{
+  "appId": "com.guajimiacasi.mibiblia",
+  "appName": "Mi Biblia",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
