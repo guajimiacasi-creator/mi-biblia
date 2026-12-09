@@ -29,6 +29,7 @@ label{display:block;font-weight:650;margin:12px 0 6px}select,input,button{font:i
 <div class="row"><div><label for="book">Libro</label><select id="book"></select></div><div><label for="chapter">Capítulo</label><select id="chapter"></select></div></div>
 <div class="actions"><button id="read" type="button">Leer capítulo</button><button class="secondary" id="save" type="button">☆ Guardar favorito</button></div>
 <div class="actions"><button class="secondary" id="favorites" type="button">Mis favoritos</button><button class="secondary" id="home" type="button">Inicio</button></div>
+<section class="reading" id="planBox"><h2>Plan de lectura · 7 días</h2><p class="muted">Una ruta sencilla para comenzar a leer cada día.</p><div id="planList"></div><p id="planProgress" class="status"></p></section>
 <section class="reading" aria-live="polite"><h2 id="heading">Bienvenido a Mi Biblia</h2><p id="message" class="muted">Escoge uno de los 66 libros y selecciona un capítulo para comenzar.</p></section>
 <p class="status" id="status" aria-live="polite">Tu último capítulo y tus favoritos se guardan en este dispositivo.</p>
 <p class="notice">Versión prevista: Reina-Valera 1909. Esta edición inicial incluye navegación por los 66 libros y capítulos. El texto íntegro de los versículos todavía debe incorporarse y verificarse antes de ofrecer la lectura completa.</p>
@@ -48,6 +49,23 @@ $("#favorites").addEventListener("click",()=>{const f=getFav();show("Mis favorit
 $("#home").addEventListener("click",()=>{$("#filter").value="";populateBooks();book.selectedIndex=0;chapters();chapter.value="1";show("Bienvenido a Mi Biblia","Escoge uno de los 66 libros y selecciona un capítulo para comenzar.");$("#status").textContent="Tu último capítulo y tus favoritos se guardan en este dispositivo."});
 $("#theme").addEventListener("click",()=>{const dark=document.documentElement.classList.toggle("dark");localStorage.setItem("miBibliaTema",dark?"dark":"light");$("#theme").textContent=dark?"☀️ Modo día":"🌙 Modo noche"});
 if(localStorage.getItem("miBibliaTema")==="dark"){document.documentElement.classList.add("dark");$("#theme").textContent="☀️ Modo día"}
-populateBooks();const last=localStorage.getItem("miBibliaUltimaLectura");if(last)$("#status").textContent="Última lectura: "+last;\nlet installPrompt;const installButton=$("#install");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});installButton.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+const plan=[["Día 1","Salmos 1"],["Día 2","Salmos 23"],["Día 3","Salmos 91"],["Día 4","Juan 1"],["Día 5","Juan 3"],["Día 6","Lucas 15"],["Día 7","Romanos 8"]];
+function renderPlan(){
+ let done=[];
+ try{done=JSON.parse(localStorage.getItem("miBibliaPlan7")||"[]")}catch(e){}
+ const list=$("#planList");list.replaceChildren();
+ plan.forEach(([day,ref],i)=>{
+  const row=document.createElement("label");row.style.display="flex";row.style.alignItems="center";row.style.gap="10px";row.style.margin="9px 0";
+  const cb=document.createElement("input");cb.type="checkbox";cb.style.width="auto";cb.checked=done.includes(i);
+  cb.addEventListener("change",()=>{
+   let d=[];try{d=JSON.parse(localStorage.getItem("miBibliaPlan7")||"[]")}catch(e){}
+   d=cb.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);
+   localStorage.setItem("miBibliaPlan7",JSON.stringify(d));renderPlan();
+  });
+  const t=document.createElement("span");t.textContent=day+" — "+ref;row.append(cb,t);list.append(row);
+ });
+ $("#planProgress").textContent=done.length+" de 7 días completados";
+}
+populateBooks();renderPlan();const last=localStorage.getItem("miBibliaUltimaLectura");if(last)$("#status").textContent="Última lectura: "+last;\nlet installPrompt;const installButton=$("#install");window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});installButton.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
 </body></html>
