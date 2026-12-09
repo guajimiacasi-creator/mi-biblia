@@ -10,5 +10,17 @@
   "orientation": "portrait",
   "background_color": "#fbf8f0",
   "theme_color": "#173b2b",
-  "categories": ["books", "education", "lifestyle"]
+  "categories": [
+    "books",
+    "education",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
