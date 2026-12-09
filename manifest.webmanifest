@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Mi Biblia - Reina-Valera 1909",
+  "short_name": "Mi Biblia",
+  "description": "Lectura y navegación de la Biblia Reina-Valera 1909.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf8f0",
+  "theme_color": "#173b2b",
+  "categories": ["books", "education", "lifestyle"]
+}
