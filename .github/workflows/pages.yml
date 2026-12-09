@@ -1,0 +1,54 @@
+name: Publicar Mi Biblia en GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+      - name: Validar estructura y texto bíblico
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const files = Array.from({length:6},(_,i)=>`data/bible-${String(i+1).padStart(2,'0')}.json`);
+          let rows=[];
+          for (const file of files) rows.push(...JSON.parse(fs.readFileSync(file,'utf8')));
+          const books=new Set(rows.map(v=>v.index_reference.slice(0,2)));
+          const refs=new Set(rows.map(v=>v.index_reference));
+          if (books.size!==66 || rows.length!==31084 || refs.size!==rows.length) {
+            throw new Error(`Validación bíblica fallida: libros=${books.size}, versículos=${rows.length}, referencias únicas=${refs.size}`);
+          }
+          const html=fs.readFileSync('index.html','utf8');
+          if (!html.includes('function loadBible') || !html.includes('function searchVerses')) throw new Error('Faltan funciones principales en index.html');
+          console.log(`Validación correcta: ${books.size} libros y ${rows.length} versículos.`);
+          NODE
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Preparar sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publicar sitio
+        id: deployment
+        uses: actions/deploy-pages@v4
